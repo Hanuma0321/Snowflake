@@ -1,0 +1,61 @@
+
+
+
+-- Create Regular/Normal View
+
+create or replace view VIEW_REGULAR as select * from CUSTOMERS where id>2;
+
+create or replace view JOIN_VIEW AS SELECT CUSTOMERS.ID, NAME, AMOUNT, DATE FROM CUSTOMERS LEFT JOIN ORDERS ON 
+CUSTOMERS.ID = ORDERS.CUSTOMER_ID;
+
+SELECT * FROM JOIN_VIEW WHERE AMOUNT<2000;
+-- Execute the query on the view and analyze the statistics
+select * from VIEW_REGULAR 
+where ID>4;
+--and SALARY > 50000;
+
+-- Run same select query again -> This time data is coming from Cache
+select * from VIW_TEST 
+where ID>14;
+--and SALARY > 50000;
+
+-- Change the filters in the query and look at the execution time
+select * 
+from VIW_TEST 
+where  SALARY < 50000;
+
+
+----------------MATERIALIZED VIEWS--------------------
+-- Create Materialized View
+create or replace materialized view MV_VIEW as
+select * from CUSTOMERS where id>2;
+
+-- Execute the query on the materialized view and analyze the statistics
+select * from MV_VIEW 
+where ID>5;
+--and SALARY > 50000;
+
+
+
+
+
+-- Secure View ---
+
+create or replace SECURE view SECURE_VW as select * from CUSTOMERS where id>2;
+
+-- Change the filters in the query and look at the execution time
+select * 
+from SECURE_VW 
+where ID>20
+and SALARY > 50000;
+
+select * 
+from SECURE_VW 
+and SALARY < 50000;
+
+SELECT * FROM B2;
+
+
+
+
+

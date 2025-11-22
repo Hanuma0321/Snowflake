@@ -1,0 +1,59 @@
+-- STREAMS
+
+
+-- STANDARD STREAM
+-- TABLE
+create or replace table source_table1(ID number,
+                    SALARY number,
+                     P_ID number);
+
+-- Create a stream to track changes to data in the table
+create or replace stream y_stream on table source_table1;
+
+SHOW STREAMS;
+
+DESCRIBE STREAM Y_stream;
+
+--SELECT SYSTEM$STREAM_GET_TABLE_TIMESTAMP('B2_stream'); -- SET OFFSET
+
+SELECT to_timestamp(SYSTEM$STREAM_GET_TABLE_TIMESTAMP('y_stream')) as stream_offset;
+
+
+insert into source_table1 values(1,45000,9),(2,46000,8),(3,60000,7),(4,170000,6), (5,75000,5);
+                                 
+select * from y_stream;
+
+SELECT * FROM source_table1;
+-----------------------------------------
+--UPDATE
+
+update source_table1 set salary = salary + 3000 where salary < 60000;
+
+
+select * from y_stream;
+
+insert into DATA_USAGE1 select ID, SALARY 
+                                from y_stream 
+                                where METADATA$ACTION = 'INSERT' and METADATA$ISUPDATE = 'TRUE';
+
+select * from DATA_USAGE1;
+
+SELECT to_timestamp(SYSTEM$STREAM_GET_TABLE_TIMESTAMP('Y_stream')) as stream_offset;
+------------------------------------------
+--DELETE
+
+select * from Y_stream;
+
+SELECT SYSTEM$STREAM_GET_TABLE_TIMESTAMP('k_stream');
+
+SELECT to_timestamp(SYSTEM$STREAM_GET_TABLE_TIMESTAMP('k_stream')) as stream_offset;
+
+
+DELETE FROM source_table1 WHERE SALARY < 60000;
+
+select * from y_stream;
+
+DELETE FROM DATA_USAGE1 WHERE ID IN (select DISTINCT ID from y_stream 
+                                   where METADATA$ACTION = 'DELETE' and METADATA$ISUPDATE = 'FALSE');
+
+select * from DATA_USAGE1;

@@ -1,0 +1,39 @@
+--Create integration object for external stage
+create or replace storage integration int_AWS
+  type = external_stage
+  storage_provider = s3
+  enabled = true
+  storage_aws_role_arn = 'arn:aws:iam::761339277951:role/rrb2'
+  storage_allowed_locations = ('s3://sfbucketb1/snowflakedata/');
+  
+--Describe integration object to fetch external_id and to be used in s3
+DESC INTEGRATION int_AWS;
+
+create or replace file format MY_DB.MY_SCHEMA.CSVFILEFORMAT
+                    type = csv
+                    --field_delimiter = '|'
+                    skip_header = 1
+                    null_if = ('NULL', 'null')
+                    empty_field_as_null = true;
+                    
+                    
+create or replace stage MY_DB.MY_SCHEMA.EXTRNL_STAGE
+  URL = 's3://sfbucketb1/snowflakedata/CSV/csvfile.csv'
+  STORAGE_INTEGRATION = int_AWS
+  file_format = MY_DB.MY_SCHEMA.CSVFILEFORMAT;
+
+show stages;
+
+-- Use copy command to ingest data from S3
+copy into MEDI_CSV
+from @MY_DB.MY_SCHEMA.EXTRNL_STAGE
+on_error = CONTINUE;
+
+select * from MEDI_CSV;
+
+
+
+
+
+
+                    

@@ -1,0 +1,29 @@
+create or replace storage integration int_unload_aws
+type=external_stage
+storage_provider=s3
+enabled=true
+storage_aws_role_arn='arn:aws:iam::761339277951:role/rrb2'
+storage_allowed_locations=('s3://sfbucketb1/snowflakedata/');
+
+desc integration int_unload_aws;
+
+
+create or replace file format MY_DB.PUBLIC.unload_FF
+                    type = csv
+                    field_delimiter = ','
+                    skip_header = 1
+                    null_if = ('NULL', 'null')
+                    empty_field_as_null = true;
+
+create or replace stage MY_DB.PUBLIC.UL_STAGE
+  URL = 's3://sfbucketb1/snowflakedata/CSV/',
+storage_integration=int_unload_aws
+file_format= MY_DB.PUBLIC.unload_FF;
+
+COPY INTO @MY_DB.PUBLIC.UL_STAGE from MY_DB.PUBLIC.SP_CSV OVERWRITE=TRUE APPEND = TRUE
+;
+
+List @MY_DB.PUBLIC.UL_STAGE;
+
+
+SHOW STAGES;

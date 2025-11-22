@@ -1,0 +1,41 @@
+
+--Create integration object for external stage
+create or replace storage integration SPIO
+  type = external_stage
+  storage_provider = s3
+  enabled = true
+  storage_aws_role_arn = 'arn:aws:iam::761339277951:role/rrb2'
+  storage_allowed_locations = ('s3://sfbucketb1/snowflakedata/');
+  
+--Describe integration object to fetch external_id and to be used in s3
+DESC INTEGRATION SPIO;
+
+create or replace file format MY_DB.MY_SCHEMA.SP_FFORM
+                    type = csv
+                    field_delimiter = '|'
+                    skip_header = 1
+                    null_if = ('NULL', 'null')
+                    empty_field_as_null = true;
+                    
+                    
+create or replace stage MY_DB.MY_SCHEMA.SP_STAGE
+  URL = 's3://sfbucketb1/snowflakedata/CSV'
+  STORAGE_INTEGRATION = SPIO
+  file_format = MY_DB.MY_SCHEMA.SP_FFORM;
+  
+show stages;
+
+
+--Automate data ingestion from s3 to snowflake
+
+create or replace pipe MY_DB.MY_SCHEMA.snowpipe auto_ingest=true as
+copy into SP_CSV
+from @MY_DB.MY_SCHEMA.SP_STAGE
+on_error = CONTINUE;
+
+show pipes;
+
+DROP TABLE MEDI_CSV;
+
+
+SELECT * FROM sp_csv;
